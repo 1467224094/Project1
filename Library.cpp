@@ -1,4 +1,4 @@
-#include "Library.h"
+﻿#include "Library.h"
 
 #include <fstream>
 #include <sstream>
@@ -7,7 +7,6 @@
 #include <cstring>
 #include <ctime>
 
-using namespace std;
 
 Library::Library()
 {
@@ -15,90 +14,94 @@ Library::Library()
     admin.pass = "123456";
 }
 
-Library::~Library()
+Library::~Library() = default;
+
+void Library::addPerson(std::unique_ptr<Person> p)
 {
-    for (size_t i = 0; i < persons.size(); i++) delete persons[i];
-    for (size_t i = 0; i < books.size(); i++) delete books[i];
+    persons.push_back(std::move(p));
 }
 
-void Library::addPerson(Person* p)
+void Library::addBook(std::unique_ptr<Book> b)
 {
-    persons.push_back(p);
+    books.push_back(std::move(b));
 }
 
-void Library::addBook(Book* b)
+std::vector<Person*> Library::allPersons() const
 {
-    books.push_back(b);
+    std::vector<Person*> result;
+    result.reserve(persons.size());
+    for (std::size_t i = 0; i < persons.size(); i++)
+        result.push_back(persons[i].get());
+    return result;
 }
 
-const vector<Person*>& Library::allPersons() const
+std::vector<Book*> Library::allBooks() const
 {
-    return persons;
+    std::vector<Book*> result;
+    result.reserve(books.size());
+    for (std::size_t i = 0; i < books.size(); i++)
+        result.push_back(books[i].get());
+    return result;
 }
 
-const vector<Book*>& Library::allBooks() const
-{
-    return books;
-}
-
-const vector<BorrowRecord>& Library::allRecords() const
+const std::vector<BorrowRecord>& Library::allRecords() const
 {
     return records;
 }
 
-string Library::getAdminUser() const
+std::string Library::getAdminUser() const
 {
     return admin.user;
 }
 
-string Library::getAdminPassword() const
+std::string Library::getAdminPassword() const
 {
     return admin.pass;
 }
 
-void Library::setAdminPassword(const string& p)
+void Library::setAdminPassword(const std::string& p)
 {
     admin.pass = p;
 }
 
 
-Person* Library::findPerson(const string& id)
+Person* Library::findPerson(const std::string& id)
 {
-    for (size_t i = 0; i < persons.size(); i++)
-        if (persons[i]->getId() == id) return persons[i];
+    for (std::size_t i = 0; i < persons.size(); i++)
+        if (persons[i]->getId() == id) return persons[i].get();
     return NULL;
 }
 
-Book* Library::findBook(const string& id)
+Book* Library::findBook(const std::string& id)
 {
-    for (size_t i = 0; i < books.size(); i++)
-        if (books[i]->getId() == id) return books[i];
+    for (std::size_t i = 0; i < books.size(); i++)
+        if (books[i]->getId() == id) return books[i].get();
     return NULL;
 }
 
 
-bool Library::checkAdmin(const string& user, const string& pass)
+bool Library::checkAdmin(const std::string& user, const std::string& pass)
 {
     return admin.user == user && admin.pass == pass;
 }
 
-bool Library::checkPerson(const string& id, const string& pass)
+bool Library::checkPerson(const std::string& id, const std::string& pass)
 {
     Person* p = findPerson(id);
     if (p == NULL) return false;
     return p->getPassword() == pass;
 }
 
-string Library::today()
+std::string Library::today()
 {
     time_t t = time(NULL);
     tm* lt = localtime(&t);
     char buf[16];
     sprintf(buf, "%04d-%02d-%02d", lt->tm_year + 1900, lt->tm_mon + 1, lt->tm_mday);
-    return string(buf);
+    return std::string(buf);
 }
 
-static time_t toTime(const string& date)
+static time_t toTime(const std::string& date)
 {
     int y = 1970, m = 1, d = 1;
     sscanf(date.c_str(), "%d-%d-%d", &y, &m, &d);
@@ -112,34 +115,33 @@ static time_t toTime(const string& date)
     return mktime(&t);
 }
 
-string Library::addDays(const string& date, int days)
+std::string Library::addDays(const std::string& date, int days)
 {
     time_t t = toTime(date) + (time_t)days * 24 * 60 * 60;
     tm* lt = localtime(&t);
     char buf[16];
     sprintf(buf, "%04d-%02d-%02d", lt->tm_year + 1900, lt->tm_mon + 1, lt->tm_mday);
-    return string(buf);
+    return std::string(buf);
 }
 
-int Library::daysBetween(const string& a, const string& b)
+int Library::daysBetween(const std::string& a, const std::string& b)
 {
     double sec = difftime(toTime(b), toTime(a));
     return (int)(sec / (24 * 60 * 60) + (sec >= 0 ? 0.5 : -0.5));
 }
 
 
-bool Library::removePerson(const string& id, string& msg)
+bool Library::removePerson(const std::string& id, std::string& msg)
 {
     if (activeCount(id) > 0)
     {
         msg = "该借阅人还有书没有归还，不能删除";
         return false;
     }
-    for (size_t i = 0; i < persons.size(); i++)
+    for (std::size_t i = 0; i < persons.size(); i++)
     {
         if (persons[i]->getId() == id)
         {
-            delete persons[i];
             persons.erase(persons.begin() + i);
             msg = "删除成功";
             return true;
@@ -149,25 +151,25 @@ bool Library::removePerson(const string& id, string& msg)
     return false;
 }
 
-vector<Person*> Library::searchPersons(const string& key) const
+std::vector<Person*> Library::searchPersons(const std::string& key) const
 {
-    vector<Person*> result;
-    for (size_t i = 0; i < persons.size(); i++)
+    std::vector<Person*> result;
+    for (std::size_t i = 0; i < persons.size(); i++)
     {
-        if (persons[i]->getId().find(key) != string::npos ||
-            persons[i]->getName().find(key) != string::npos ||
-            persons[i]->getDept().find(key) != string::npos)
+        if (persons[i]->getId().find(key) != std::string::npos ||
+            persons[i]->getName().find(key) != std::string::npos ||
+            persons[i]->getDept().find(key) != std::string::npos)
         {
-            result.push_back(persons[i]);
+            result.push_back(persons[i].get());
         }
     }
     return result;
 }
 
 
-bool Library::removeBook(const string& id, string& msg)
+bool Library::removeBook(const std::string& id, std::string& msg)
 {
-    for (size_t i = 0; i < records.size(); i++)
+    for (std::size_t i = 0; i < records.size(); i++)
     {
         if (records[i].bookId == id && !records[i].returned)
         {
@@ -175,11 +177,10 @@ bool Library::removeBook(const string& id, string& msg)
             return false;
         }
     }
-    for (size_t i = 0; i < books.size(); i++)
+    for (std::size_t i = 0; i < books.size(); i++)
     {
         if (books[i]->getId() == id)
         {
-            delete books[i];
             books.erase(books.begin() + i);
             msg = "删除成功";
             return true;
@@ -189,24 +190,24 @@ bool Library::removeBook(const string& id, string& msg)
     return false;
 }
 
-vector<Book*> Library::searchBooks(const string& key) const
+std::vector<Book*> Library::searchBooks(const std::string& key) const
 {
-    vector<Book*> result;
-    for (size_t i = 0; i < books.size(); i++)
+    std::vector<Book*> result;
+    for (std::size_t i = 0; i < books.size(); i++)
     {
-        if (books[i]->getId().find(key) != string::npos ||
-            books[i]->getName().find(key) != string::npos ||
-            books[i]->getAuthor().find(key) != string::npos ||
-            books[i]->getPublisher().find(key) != string::npos)
+        if (books[i]->getId().find(key) != std::string::npos ||
+            books[i]->getName().find(key) != std::string::npos ||
+            books[i]->getAuthor().find(key) != std::string::npos ||
+            books[i]->getPublisher().find(key) != std::string::npos)
         {
-            result.push_back(books[i]);
+            result.push_back(books[i].get());
         }
     }
     return result;
 }
 
 
-string Library::borrowBook(const string& personId, const string& bookId)
+std::string Library::borrowBook(const std::string& personId, const std::string& bookId)
 {
     Person* p = findPerson(personId);
     if (p == NULL) return "借阅失败：没有找到编号为 " + personId + " 的借阅人";
@@ -218,7 +219,7 @@ string Library::borrowBook(const string& personId, const string& bookId)
 
     if (p->isFull())
     {
-        ostringstream os;
+        std::ostringstream os;
         os << "借阅失败：已经借了 " << p->getBorrowedNum()
            << " 本，达到最大借阅数量 " << p->getMaxNum() << " 本";
         return os.str();
@@ -227,10 +228,10 @@ string Library::borrowBook(const string& personId, const string& bookId)
     if (!p->canBorrow(b))
     {
         return "借阅失败：" + p->getTypeName() + "不能借阅" + b->getTypeName() +
-               "（该资源需要权限等级 " + to_string(b->getNeedLevel()) + "）";
+               "（该资源需要权限等级 " + std::to_string(b->getNeedLevel()) + "）";
     }
 
-    for (size_t i = 0; i < records.size(); i++)
+    for (std::size_t i = 0; i < records.size(); i++)
     {
         if (!records[i].returned && records[i].personId == personId && records[i].bookId == bookId)
             return "借阅失败：这本书已经在手上，还没有归还";
@@ -250,12 +251,12 @@ string Library::borrowBook(const string& personId, const string& bookId)
     r.returned = false;
     records.push_back(r);
 
-    return "借阅成功：应还日期 " + r.dueDate + "（可借 " + to_string(days) + " 天）";
+    return "借阅成功：应还日期 " + r.dueDate + "（可借 " + std::to_string(days) + " 天）";
 }
 
 
 
-string Library::returnBook(const string& personId, const string& bookId)
+std::string Library::returnBook(const std::string& personId, const std::string& bookId)
 {
     Person* p = findPerson(personId);
     if (p == NULL) return "归还失败：没有找到编号为 " + personId + " 的借阅人";
@@ -263,7 +264,7 @@ string Library::returnBook(const string& personId, const string& bookId)
     Book* b = findBook(bookId);
     if (b == NULL) return "归还失败：没有找到编号为 " + bookId + " 的图书";
 
-    for (size_t i = 0; i < records.size(); i++)
+    for (std::size_t i = 0; i < records.size(); i++)
     {
         if (!records[i].returned && records[i].personId == personId && records[i].bookId == bookId)
         {
@@ -272,10 +273,10 @@ string Library::returnBook(const string& personId, const string& bookId)
             b->returnOne();
             if (p->getBorrowedNum() > 0) p->setBorrowedNum(p->getBorrowedNum() - 1);
 
-            string msg = "归还成功：应还日期 " + records[i].dueDate +
+            std::string msg = "归还成功：应还日期 " + records[i].dueDate +
                          "，实际归还 " + records[i].returnDate;
             int late = daysBetween(records[i].dueDate, records[i].returnDate);
-            if (late > 0) msg += "，已经超期 " + to_string(late) + " 天";
+            if (late > 0) msg += "，已经超期 " + std::to_string(late) + " 天";
             return msg;
         }
     }
@@ -283,18 +284,18 @@ string Library::returnBook(const string& personId, const string& bookId)
 }
 
 
-int Library::activeCount(const string& personId) const
+int Library::activeCount(const std::string& personId) const
 {
     int count = 0;
-    for (size_t i = 0; i < records.size(); i++)
+    for (std::size_t i = 0; i < records.size(); i++)
         if (!records[i].returned && records[i].personId == personId) count++;
     return count;
 }
 
-vector<BorrowRecord> Library::recordsOf(const string& personId) const
+std::vector<BorrowRecord> Library::recordsOf(const std::string& personId) const
 {
-    vector<BorrowRecord> result;
-    for (size_t i = 0; i < records.size(); i++)
+    std::vector<BorrowRecord> result;
+    for (std::size_t i = 0; i < records.size(); i++)
         if (records[i].personId == personId) result.push_back(records[i]);
     return result;
 }
@@ -302,10 +303,10 @@ vector<BorrowRecord> Library::recordsOf(const string& personId) const
 
 void Library::save() const
 {
-    ofstream fp("persons.txt");
-    for (size_t i = 0; i < persons.size(); i++)
+    std::ofstream fp("persons.txt");
+    for (std::size_t i = 0; i < persons.size(); i++)
     {
-        Person* p = persons[i];
+        Person* p = persons[i].get();
         fp << p->getType() << '\t' << p->getId() << '\t' << p->getName() << '\t'
            << p->getDept() << '\t' << p->getMaxNum() << '\t' << p->getBorrowedNum()
            << '\t' << p->getExtra() << '\t' << p->getPassword() << '\n';
@@ -313,9 +314,9 @@ void Library::save() const
     fp.close();
 
     fp.open("books.txt");
-    for (size_t i = 0; i < books.size(); i++)
+    for (std::size_t i = 0; i < books.size(); i++)
     {
-        Book* b = books[i];
+        Book* b = books[i].get();
         fp << b->getType() << '\t' << b->getId() << '\t' << b->getName() << '\t'
            << b->getAuthor() << '\t' << b->getPublisher() << '\t' << b->getTotal()
            << '\t' << b->getAvail() << '\t' << b->getExtra() << '\n';
@@ -323,7 +324,7 @@ void Library::save() const
     fp.close();
 
     fp.open("records.txt");
-    for (size_t i = 0; i < records.size(); i++)
+    for (std::size_t i = 0; i < records.size(); i++)
     {
         fp << records[i].personId << '\t' << records[i].bookId << '\t'
            << records[i].borrowDate << '\t' << records[i].dueDate << '\t'
@@ -337,11 +338,11 @@ void Library::save() const
 }
 
 
-static vector<string> splitLine(const string& line)
+static std::vector<std::string> splitLine(const std::string& line)
 {
-    vector<string> fields;
-    string cur;
-    for (size_t i = 0; i < line.size(); i++)
+    std::vector<std::string> fields;
+    std::string cur;
+    for (std::size_t i = 0; i < line.size(); i++)
     {
         if (line[i] == '\t')
         {
@@ -356,13 +357,13 @@ static vector<string> splitLine(const string& line)
 
 void Library::load()
 {
-    ifstream af("admin.txt");
-    string adminLine;
-    if (getline(af, adminLine))
+    std::ifstream af("admin.txt");
+    std::string adminLine;
+    if (std::getline(af, adminLine))
     {
         if (adminLine.size() > 0 && adminLine[adminLine.size() - 1] == '\r')
             adminLine.erase(adminLine.size() - 1);
-        vector<string> f = splitLine(adminLine);
+        std::vector<std::string> f = splitLine(adminLine);
         if (f.size() >= 2 && f[0] != "")
         {
             admin.user = f[0];
@@ -371,42 +372,44 @@ void Library::load()
     }
     af.close();
 
-    ifstream fp("persons.txt");
-    string line;
-    while (getline(fp, line))
+    std::ifstream fp("persons.txt");
+    std::string line;
+    while (std::getline(fp, line))
     {
         if (line.size() > 0 && line[line.size() - 1] == '\r') line.erase(line.size() - 1);
         if (line == "") continue;
 
-        vector<string> f = splitLine(line);
+        std::vector<std::string> f = splitLine(line);
         if (f.size() < 7) continue;
 
         int type = atoi(f[0].c_str());
         int maxNum = atoi(f[4].c_str());
         int borrowed = atoi(f[5].c_str());
-        string pw = (f.size() >= 8 ? f[7] : "123456");
+        std::string pw = (f.size() >= 8 ? f[7] : "123456");
 
         Person* p = NULL;
-        if (type == 1) p = new Undergraduate(f[1], f[2], f[3], maxNum, f[6]);
-        else if (type == 2) p = new Graduate(f[1], f[2], f[3], maxNum, f[6]);
-        else if (type == 3) p = new Teacher(f[1], f[2], f[3], maxNum, f[6]);
+        std::unique_ptr<Person> holder;
+        if (type == 1) holder = std::make_unique<Undergraduate>(f[1], f[2], f[3], maxNum, f[6]);
+        else if (type == 2) holder = std::make_unique<Graduate>(f[1], f[2], f[3], maxNum, f[6]);
+        else if (type == 3) holder = std::make_unique<Teacher>(f[1], f[2], f[3], maxNum, f[6]);
 
-        if (p != NULL)
+        if (holder)
         {
+            p = holder.get();
             p->setBorrowedNum(borrowed);
             p->setPassword(pw);
-            persons.push_back(p);
+            persons.push_back(std::move(holder));
         }
     }
     fp.close();
 
     fp.open("books.txt");
-    while (getline(fp, line))
+    while (std::getline(fp, line))
     {
         if (line.size() > 0 && line[line.size() - 1] == '\r') line.erase(line.size() - 1);
         if (line == "") continue;
 
-        vector<string> f = splitLine(line);
+        std::vector<std::string> f = splitLine(line);
         if (f.size() < 8) continue;
 
         int type = atoi(f[0].c_str());
@@ -414,25 +417,27 @@ void Library::load()
         int avail = atoi(f[6].c_str());
 
         Book* b = NULL;
-        if (type == 1) b = new PaperBook(f[1], f[2], f[3], f[4], total);
-        else if (type == 2) b = new Journal(f[1], f[2], f[3], f[4], total, f[7]);
-        else if (type == 3) b = new EBook(f[1], f[2], f[3], f[4], total, f[7]);
+        std::unique_ptr<Book> holder;
+        if (type == 1) holder = std::make_unique<PaperBook>(f[1], f[2], f[3], f[4], total);
+        else if (type == 2) holder = std::make_unique<Journal>(f[1], f[2], f[3], f[4], total, f[7]);
+        else if (type == 3) holder = std::make_unique<EBook>(f[1], f[2], f[3], f[4], total, f[7]);
 
-        if (b != NULL)
+        if (holder)
         {
+            b = holder.get();
             b->setAvail(avail);
-            books.push_back(b);
+            books.push_back(std::move(holder));
         }
     }
     fp.close();
 
     fp.open("records.txt");
-    while (getline(fp, line))
+    while (std::getline(fp, line))
     {
         if (line.size() > 0 && line[line.size() - 1] == '\r') line.erase(line.size() - 1);
         if (line == "") continue;
 
-        vector<string> f = splitLine(line);
+        std::vector<std::string> f = splitLine(line);
         if (f.size() < 6) continue;
 
         BorrowRecord r;
@@ -446,3 +451,6 @@ void Library::load()
     }
     fp.close();
 }
+
+
+

@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 #include "Person.h"
 #include "Book.h"
 #include "BorrowRecord.h"
@@ -18,8 +19,8 @@ struct Admin
 class Library
 {
 private:
-    std::vector<Person*> persons;     
-    std::vector<Book*> books;        
+    std::vector<std::unique_ptr<Person>> persons;
+    std::vector<std::unique_ptr<Book>> books;
     std::vector<BorrowRecord> records;
     Admin admin;                     
 
@@ -27,8 +28,8 @@ public:
     Library();
     ~Library();
 
-    void addPerson(Person* p);
-    void addBook(Book* b);
+    void addPerson(std::unique_ptr<Person> p);
+    void addBook(std::unique_ptr<Book> b);
 
     Person* findPerson(const std::string& id);
     Book* findBook(const std::string& id);
@@ -42,11 +43,11 @@ public:
 
     bool removePerson(const std::string& id, std::string& msg);
     std::vector<Person*> searchPersons(const std::string& key) const;
-    const std::vector<Person*>& allPersons() const;
+    std::vector<Person*> allPersons() const;
 
     bool removeBook(const std::string& id, std::string& msg);
     std::vector<Book*> searchBooks(const std::string& key) const;
-    const std::vector<Book*>& allBooks() const;
+    std::vector<Book*> allBooks() const;
 
     std::string borrowBook(const std::string& personId, const std::string& bookId);
     std::string returnBook(const std::string& personId, const std::string& bookId);

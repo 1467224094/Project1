@@ -6,7 +6,6 @@
 #include <windows.h>
 #endif
 
-using namespace std;
 
 int main()
 {
@@ -21,6 +20,6 @@ int main()
     runSystem(lib);
 
     lib.save();
-    cout << "数据已经保存，再见！" << endl;
+    std::cout << "数据已经保存，再见！" << std::endl;
     return 0;
 }

@@ -1,11 +1,10 @@
 #include "Book.h"
 #include <iostream>
 
-using namespace std;
 
 
-Book::Book(string id, string name, string author,
-           string publisher, int total)
+Book::Book(std::string id, std::string name, std::string author,
+           std::string publisher, int total)
     : id(id), name(name), author(author), publisher(publisher)
 {
     if (total < 0) total = 0;
@@ -17,22 +16,22 @@ Book::~Book()
 {
 }
 
-string Book::getId() const
+std::string Book::getId() const
 {
     return id;
 }
 
-string Book::getName() const
+std::string Book::getName() const
 {
     return name;
 }
 
-string Book::getAuthor() const
+std::string Book::getAuthor() const
 {
     return author;
 }
 
-string Book::getPublisher() const
+std::string Book::getPublisher() const
 {
     return publisher;
 }
@@ -47,17 +46,17 @@ int Book::getAvail() const
     return avail;
 }
 
-void Book::setName(string v)
+void Book::setName(std::string v)
 {
     name = v;
 }
 
-void Book::setAuthor(string v)
+void Book::setAuthor(std::string v)
 {
     author = v;
 }
 
-void Book::setPublisher(string v)
+void Book::setPublisher(std::string v)
 {
     publisher = v;
 }
@@ -90,30 +89,30 @@ int Book::getLoanDays() const
     return 30;
 }
 
-string Book::getExtraName() const
+std::string Book::getExtraName() const
 {
     return "";
 }
 
-string Book::getExtra() const
+std::string Book::getExtra() const
 {
     return "";
 }
 
-void Book::setExtra(string)
+void Book::setExtra(std::string)
 {
 }
 
 void Book::show() const
 {
-    cout << id << " | " << getTypeName() << " | " << name
+    std::cout << id << " | " << getTypeName() << " | " << name
          << " | " << author << " | " << publisher
          << " | 总数 " << total << " 本，可借 " << avail << " 本";
     if (getExtra() != "")
     {
-        cout << " | " << getExtraName() << ":" << getExtra();
+        std::cout << " | " << getExtraName() << ":" << getExtra();
     }
-    cout << endl;
+    std::cout << std::endl;
 }
 
 bool Book::borrowOne()
@@ -131,8 +130,8 @@ bool Book::returnOne()
 }
 
 
-PaperBook::PaperBook(string id, string name, string author,
-                     string publisher, int total)
+PaperBook::PaperBook(std::string id, std::string name, std::string author,
+                     std::string publisher, int total)
     : Book(id, name, author, publisher, total)
 {
 }
@@ -142,14 +141,14 @@ int PaperBook::getType() const
     return 1;
 }
 
-string PaperBook::getTypeName() const
+std::string PaperBook::getTypeName() const
 {
     return "图书";
 }
 
 
-Journal::Journal(string id, string name, string author,
-                 string publisher, int total, string issue)
+Journal::Journal(std::string id, std::string name, std::string author,
+                 std::string publisher, int total, std::string issue)
     : Book(id, name, author, publisher, total), issue(issue)
 {
 }
@@ -159,7 +158,7 @@ int Journal::getType() const
     return 2;
 }
 
-string Journal::getTypeName() const
+std::string Journal::getTypeName() const
 {
     return "期刊";
 }
@@ -174,34 +173,34 @@ int Journal::getLoanDays() const
     return 15;
 }
 
-string Journal::getExtraName() const
+std::string Journal::getExtraName() const
 {
     return "期号";
 }
 
-string Journal::getExtra() const
+std::string Journal::getExtra() const
 {
     return issue;
 }
 
-void Journal::setExtra(string v)
+void Journal::setExtra(std::string v)
 {
     issue = v;
 }
 
-string Journal::getIssue() const
+std::string Journal::getIssue() const
 {
     return issue;
 }
 
-void Journal::setIssue(string v)
+void Journal::setIssue(std::string v)
 {
     issue = v;
 }
 
 
-EBook::EBook(string id, string name, string author,
-             string publisher, int total, string url)
+EBook::EBook(std::string id, std::string name, std::string author,
+             std::string publisher, int total, std::string url)
     : Book(id, name, author, publisher, total), url(url)
 {
 }
@@ -211,7 +210,7 @@ int EBook::getType() const
     return 3;
 }
 
-string EBook::getTypeName() const
+std::string EBook::getTypeName() const
 {
     return "电子资源";
 }
@@ -226,27 +225,27 @@ int EBook::getLoanDays() const
     return 7;
 }
 
-string EBook::getExtraName() const
+std::string EBook::getExtraName() const
 {
     return "访问地址";
 }
 
-string EBook::getExtra() const
+std::string EBook::getExtra() const
 {
     return url;
 }
 
-void EBook::setExtra(string v)
+void EBook::setExtra(std::string v)
 {
     url = v;
 }
 
-string EBook::getUrl() const
+std::string EBook::getUrl() const
 {
     return url;
 }
 
-void EBook::setUrl(string v)
+void EBook::setUrl(std::string v)
 {
     url = v;
 }

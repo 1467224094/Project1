@@ -36,15 +36,10 @@
 | `Library.h` / `Library.cpp` | 管理类，负责增删改查、借书还书、登录检查、保存和读取 |
 | `Menu.h` / `Menu.cpp` | 界面模块：登录、两种角色的菜单、各种输入检查 |
 | `main.cpp` | 程序入口，只有 20 行左右 |
-| `admin.txt` | 管理员账号和密码 |
-| `persons.txt` | 借阅人数据 |
-| `books.txt` | 图书资源数据 |
-| `records.txt` | 借阅记录 |
-| `build.bat` | 一键编译脚本 |
+| `admin.txt`、`persons.txt`、`books.txt`、`records.txt` | 运行时生成的数据文件（已在 `.gitignore` 中忽略） |
 | `LibrarySystem.sln` | Visual Studio 2026 解决方案，双击就能打开 |
 | `LibrarySystem.vcxproj` | VS 工程文件（C++17、UTF-8、x64/Win32 都配好了） |
-| `test1.txt` ~ `test4.txt` | 测试用的输入脚本（重新运行前要先删掉数据文件） |
-| `从零开始教程.md` | 手把手开发手册，按步骤从空文件夹做到这个系统 |
+| `legacy/` | 早期版本文件归档（Book manager.cpp2、LibrarySystem.cpp、Logger 等），不参与编译 |
 
 同一继承体系的类放在基类的那一对文件里：`Person.h` 里是借阅人的 5 个类，
 `Book.h` 里是图书的 4 个类。头文件只写类的声明，函数实现都放在同名的 `.cpp` 里，

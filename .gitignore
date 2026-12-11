@@ -1,0 +1,15 @@
+# 构建产物
+.vs/
+x64/
+Debug/
+Release/
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.tlog
+*.user
+
+# 本地临时文件
+LibrarySystem/x64/
